@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+
+<!--
+  POLYMERPLAST / ARTICLE DETAIL — V04 · DJANGO RICH TEXT READY
+  CONTENT: title/meta, featured image and the article body stay in HTML.
+  RICH TEXT: replace children of .article-body with sanitized editor output.
+  STANDARD TAGS: h2/h3/h4, p, strong/em, ul/ol, blockquote, img, figure,
+                 links, tables, code — no custom widget classes.
+  IMAGES: all #articleContent img elements work with the one shared lightbox;
+          IDs and data-zoomable may be supplied but are not required for zoom.
+  PERFORMANCE: first article cover is eager/high priority; later pictures lazy.
+  JS: only reading progress and lightbox/zoom logic; all content stays in HTML.
+-->
+<html data-page="journal-detail" dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#091A26" name="theme-color"/>
+<title>PP چیست و کجا استفاده می‌شود؟ | پلیمرپلاست موسیوند</title>
+<meta content="راهنمای آشنایی با پلی‌پروپیلن، ویژگی‌ها، کاربردها و نکات اولیه انتخاب گرید مناسب." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Estedad:wght@100..900&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&amp;icon_names=schedule&amp;display=block" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#10293A;
+  --navy-deep:#091A26;
+  --navy-soft:#17384D;
+  --orange:#FF6D3E;
+  --orange-soft:#FF8B61;
+  --paper:#F7F4EE;
+  --paper-2:#ECE7DF;
+  --white:#FFFFFF;
+  --ink:#10293A;
+  --muted:#6F7C84;
+  --line:rgba(16,41,58,.12);
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  margin:0;color:var(--ink);background:var(--paper);
+  font-family:"Estedad","Manrope",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-x:hidden;
+}
+button, a, input{font:inherit}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+img{max-width:100%;display:block}
+::selection{background:var(--orange);color:var(--navy-deep)}
+.shell{width:min(1180px,calc(100% - 76px));margin-inline:auto;position:relative}
+.en{font-family:"Manrope",sans-serif;direction:ltr;unicode-bidi:isolate}
+.reading-progress{
+  position:fixed;top:77px;right:0;left:0;z-index:1001;height:3px;
+  background:rgba(16,41,58,.08);pointer-events:none;
+}
+.reading-progress-fill{
+  position:absolute;top:0;right:0;width:0;height:100%;
+  background:linear-gradient(90deg,#FF8B61,var(--orange));
+  box-shadow:0 0 10px rgba(255,109,62,.28);transition:width .08s linear;
+}
+.article-page{
+  padding:clamp(42px,5vw,72px) 0 94px;
+  background:
+    radial-gradient(ellipse 540px 520px at 0 9%,rgba(255,109,62,.045),transparent 74%),
+    radial-gradient(ellipse 560px 450px at 100% 75%,rgba(56,116,137,.05),transparent 76%),
+    linear-gradient(180deg,#FBFAF7 0%,#F8F9F7 62%,#F7F8F7 100%);
+}
+.article-shell{width:min(1000px,calc(100% - 68px));margin-inline:auto}
+.article-heading{max-width:920px;margin-bottom:36px}
+.article-category{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;
+  color:#B44F2B;font-size:11px;font-weight:800;
+}
+.article-category::before{
+  content:"";width:25px;height:2px;border-radius:4px;background:var(--orange);
+}
+.article-title{
+  max-width:900px;margin:0;
+  color:var(--navy-deep);font-size:clamp(35px,4.55vw,55px);
+  line-height:1.38;font-weight:800;letter-spacing:-.035em;text-wrap:balance;
+}
+.article-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px 13px;
+  margin-top:19px;color:#61757E;font-size:11px;
+}
+.article-reading-time{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 13px;
+  border:1px solid #D7E3E6;border-radius:999px;
+  background:#EDF5F6;color:#28495B;font-weight:800;
+}
+.article-reading-time .material-symbols-rounded{
+  color:#DA643C;font-size:18px;font-variation-settings:"FILL" 0,"wght" 500,"GRAD" 0,"opsz" 20;
+}
+.meta-dot{width:4px;height:4px;flex:none;border-radius:50%;background:var(--orange)}
+.article-reading-area{min-width:0}
+.article-cover{margin:0 0 clamp(34px,5.6vw,62px)}
+.article-cover img{
+  display:block;width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;
+  border-radius:22px;background:#E4ECEE;
+  box-shadow:0 22px 52px rgba(9,26,38,.12);
+}
+.article-reading-area img{
+  max-width:100%;cursor:zoom-in;
+  transition:filter .32s ease,box-shadow .32s ease;
+}
+@media (hover:hover) and (pointer:fine){
+.article-reading-area img:hover{filter:brightness(1.025) saturate(1.045)}
+}
+.article-reading-area img:focus-visible{
+  outline:3px solid var(--orange);outline-offset:5px;
+}
+.article-reading-area figure figcaption{
+  margin-top:12px;padding-inline:4px;
+  color:#768993;font-size:11px;line-height:1.85;text-align:start;
+}
+.article-body{
+  width:min(100%,790px);margin-inline:auto;
+  color:#38525F;font-size:15.5px;line-height:2.23;
+  text-align:start;overflow-wrap:anywhere;
+}
+.article-body > :first-child{margin-block-start:0}
+.article-body > :last-child{margin-block-end:0}
+.article-body p{margin:0 0 22px}
+.article-body > p:first-child{
+  color:#1C3C4B;font-size:clamp(16.5px,1.55vw,18px);
+  font-weight:600;line-height:2.14;margin-bottom:27px;
+}
+.article-body h2{
+  margin:54px 0 21px;padding:0 0 13px;
+  border-bottom:1px solid rgba(16,41,58,.115);
+  color:var(--navy-deep);font-size:clamp(23px,2.55vw,29px);
+  line-height:1.6;font-weight:800;
+}
+.article-body h2::before{
+  content:"";display:inline-block;width:6px;height:20px;
+  margin-inline-end:12px;border-radius:5px;
+  background:var(--orange);vertical-align:-2px;
+}
+.article-body h3{
+  margin:33px 0 14px;color:#183A4E;
+  font-size:clamp(19px,2vw,22px);font-weight:800;line-height:1.65;
+}
+.article-body h4{margin:25px 0 12px;color:#1E485A;font-size:17px;line-height:1.7}
+.article-body :is(strong,b){color:#213F4F;font-weight:800}
+.article-body :is(em,i){font-style:italic}
+.article-body :is(bdi[dir="ltr"],[dir="ltr"]){direction:ltr;unicode-bidi:isolate}
+.article-body a{
+  color:#B84D2C;text-decoration:underline;text-decoration-color:rgba(184,77,44,.42);
+  text-underline-offset:4px;text-decoration-thickness:1px;
+}
+.article-body a:hover{color:#E26639;text-decoration-color:currentColor}
+.article-body a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.article-body :is(ul,ol){
+  margin:19px 0 32px;padding-inline-start:28px;
+  list-style-position:outside;
+}
+.article-body li{padding-inline-start:5px;margin-bottom:9px;line-height:2.02}
+.article-body li::marker{color:#D66942;font-weight:800}
+.article-body li > :last-child{margin-bottom:0}
+.article-body blockquote{
+  margin:32px 0;padding:20px 25px;
+  border-inline-start:3px solid var(--orange);border-radius:4px 12px 12px 4px;
+  background:#F0F4F3;color:#2C4B58;
+  line-height:2.1;
+}
+.article-body blockquote > :last-child{margin-bottom:0}
+.article-body :is(figure,p:has(> img)){
+  max-width:100%;margin:42px auto;
+}
+.article-body figure{width:100%}
+.article-body img{
+  display:block;max-width:100%;width:auto;height:auto;margin:30px auto;
+  border:1px solid rgba(16,41,58,.08);border-radius:18px;
+  background:#E6ECEE;box-shadow:0 15px 34px rgba(9,26,38,.09);
+}
+.article-body :is(figure img,p > img){margin-block:0}
+.article-body figcaption{font-size:11px;color:#788D97;line-height:1.9}
+.article-body hr{height:1px;margin:40px 0;border:0;background:rgba(16,41,58,.13)}
+.article-body table{
+  display:block;max-width:100%;margin:30px 0;overflow-x:auto;
+  border:1px solid #DFE8E9;border-radius:13px;
+  border-collapse:separate;border-spacing:0;background:#fff;
+}
+.article-body :is(td,th){padding:11px 14px;border-bottom:1px solid #E5EBEE;vertical-align:top;text-align:start;white-space:normal}
+.article-body th{color:#18394C;background:#F1F5F5;font-weight:800}
+.article-body tr:last-child :is(td,th){border-bottom:0}
+.article-body :is(pre,code){font-family:"Manrope",ui-monospace,monospace;unicode-bidi:isolate}
+.article-body pre{direction:ltr;text-align:left;overflow-x:auto;max-width:100%;padding:20px;border-radius:12px;background:#10293A;color:#F8FAFC}
+.article-body :not(pre)>code{padding:1px 5px;border-radius:4px;background:#E8EEF0;color:#183A4E;font-size:.88em}
+.article-end-navigation{
+  display:flex;flex-direction:column;align-items:center;gap:20px;
+  margin:47px 0 0;padding-top:30px;
+  border-top:1px solid rgba(16,41,58,.11);
+}
+.article-end-decoration{width:30px;height:3px;border-radius:9px;background:var(--orange)}
+.article-end-navigation a{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:22px;
+  min-height:48px;padding:8px 19px;
+  border:1px solid rgba(16,41,58,.13);border-radius:999px;
+  background:#fff;color:var(--navy);font-size:12px;font-weight:800;
+  box-shadow:0 7px 19px rgba(9,26,38,.035);
+  transition:transform .24s var(--ease),border-color .24s ease,box-shadow .24s ease;
+}
+.article-end-navigation a span{color:var(--orange);font:800 17px/1 "Manrope",sans-serif}
+.article-end-navigation a:hover{
+  transform:translateY(-2px);border-color:rgba(255,109,62,.43);
+  box-shadow:0 11px 28px rgba(9,26,38,.08);
+}
+.article-end-navigation a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.image-viewer{
+  width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;
+  border:0;background:rgba(5,13,20,.97);color:#fff;overflow:hidden;
+}
+.image-viewer::backdrop{background:rgba(5,13,20,.96)}
+.viewer-layout{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.viewer-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.viewer-control{
+  min-width:42px;height:40px;padding:0 13px;border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:700;
+  transition:background .2s ease,border-color .2s ease;
+}
+.viewer-control:hover{background:rgba(255,109,62,.18);border-color:var(--orange)}
+.viewer-control.close{background:var(--orange);border-color:var(--orange);color:var(--navy-deep)}
+.viewer-zoom-value{min-width:54px;text-align:center;color:#D4DEE2;font:700 11px/1 "Manrope",sans-serif;direction:ltr}
+.viewer-stage{
+  position:relative;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;
+  border-radius:14px;background:radial-gradient(ellipse at center,rgba(255,255,255,.055),transparent 70%);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.viewer-stage.is-dragging{cursor:grabbing}
+.viewer-image{
+  display:block;max-width:min(94vw,1600px);max-height:calc(100dvh - 150px);width:auto;height:auto;
+  object-fit:contain;transform:translate3d(0,0,0) scale(1);transform-origin:center center;
+  will-change:transform;pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
+.viewer-caption{margin:0;text-align:center;color:#A8B5BC;font-size:10px;line-height:1.6}
+@media (max-width:900px){
+html{scroll-padding-top:76px}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.shell{width:min(100% - 36px,760px)}
+.reading-progress{top:67px}
+.article-page{padding:42px 0 72px}
+.article-shell{width:min(900px,calc(100% - 36px))}
+.article-title{font-size:clamp(32px,5.8vw,46px)}
+.article-body{font-size:14.5px;line-height:2.12}
+.article-cover img{border-radius:18px}
+.article-body :is(ul,ol){margin-block:16px 26px}
+.article-body h2{margin-top:43px}
+.article-body :is(figure,p:has(> img)){margin-block:34px}
+}
+@media (max-width:580px){
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.shell{width:calc(100% - 28px)}
+.article-page{padding:34px 0 58px}
+.article-shell{width:calc(100% - 30px)}
+.article-heading{margin-bottom:21px}
+.article-category{margin-bottom:10px;font-size:10px}
+.article-title{font-size:clamp(29px,8.2vw,38px);line-height:1.35}
+.article-meta{margin-top:13px;gap:8px;font-size:10px}
+.article-reading-time{padding:7px 10px;font-size:10px}
+.article-cover{margin-bottom:28px}
+.article-cover img{aspect-ratio:4 / 3;border-radius:15px}
+.article-reading-area figure figcaption{font-size:10px}
+.article-body{font-size:14px;line-height:2.13}
+.article-body p{margin-bottom:18px}
+.article-body > p:first-child{font-size:15.3px;line-height:2.06;margin-bottom:23px}
+.article-body :is(ul,ol){padding-inline-start:24px;margin-block:15px 25px}
+.article-body li{padding-inline-start:4px;margin-bottom:8px}
+.article-body :is(figure,p:has(> img)){margin-block:29px 33px}
+.article-body img{border-radius:13px}
+.article-end-navigation{margin-top:27px;padding-top:24px}
+.article-body h2{margin:35px 0 15px;padding-bottom:10px;font-size:22px}
+.article-body h2::before{width:5px;height:17px;margin-inline-end:9px}
+.article-body h3{font-size:18px}
+.article-body blockquote{padding:16px 18px;margin-block:23px}
+.image-viewer{padding:10px}
+.viewer-layout{gap:8px}
+.viewer-toolbar{gap:6px}
+.viewer-control{min-width:38px;height:37px;padding:0 10px;font-size:11px}
+.viewer-image{max-width:96vw;max-height:calc(100dvh - 128px)}
+}
+@media (prefers-reduced-motion:reduce){
+*, *::before, *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* === Polymerplast Home V20: Shared header + bottom navigation + footer === */
+.site-header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    width:100%;
+    margin:0 0 -76px;
+    background:rgba(9,26,38,.90);
+    border-bottom:1px solid rgba(255,255,255,.10);
+    box-shadow:0 8px 30px rgba(5,17,25,.14);
+    backdrop-filter:blur(18px) saturate(145%);
+    -webkit-backdrop-filter:blur(18px) saturate(145%);
+    transition:transform .38s cubic-bezier(.22,.78,.22,1),opacity .28s ease;
+  }
+.site-header.is-scroll-hidden{
+    transform:translate3d(0,calc(-100% - 4px),0);
+    opacity:0;
+    pointer-events:none;
+  }
+.site-header .shell{z-index:1}
+.nav{
+    height:76px;
+    display:grid;
+    grid-template-columns:minmax(180px,1fr) auto minmax(180px,1fr);
+    grid-template-areas:"search links logo";
+    align-items:center;
+    gap:24px;
+    direction:ltr;
+  }
+.nav-logo{
+    grid-area:logo;
+    justify-self:end;
+    width:52px;
+    height:52px;
+    aspect-ratio:1 / 1;
+    display:block;
+    overflow:hidden;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.18);
+    background:var(--paper);
+    box-shadow:0 10px 26px rgba(0,0,0,.16);
+    transition:
+      transform .28s var(--ease),
+      border-color .28s ease,
+      box-shadow .28s ease;
+  }
+.nav-logo:hover{
+    transform:translateY(-2px);
+    border-color:rgba(255,109,62,.60);
+    box-shadow:0 14px 30px rgba(0,0,0,.22);
+  }
+.nav-logo img{
+    width:100%;
+    height:100%;
+    aspect-ratio:1 / 1;
+    display:block;
+    object-fit:contain;
+    object-position:center;
+  }
+.nav-links{
+    grid-area:links;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    direction:rtl;
+  }
+.nav-links a{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+    padding:0 14px;
+    border-radius:999px;
+    color:rgba(255,255,255,.74);
+    font-size:12px;
+    font-weight:650;
+    white-space:nowrap;
+    transition:
+      color .24s ease,
+      background-color .24s ease,
+      transform .24s var(--ease);
+  }
+.nav-links a::after{
+    content:"";
+    position:absolute;
+    right:14px;
+    left:14px;
+    bottom:6px;
+    height:2px;
+    border-radius:999px;
+    background:var(--orange);
+    transform:scaleX(0);
+    transform-origin:center;
+    transition:transform .26s var(--ease);
+  }
+.nav-links a:hover{
+    color:white;
+    background:rgba(255,255,255,.07);
+    transform:translateY(-1px);
+  }
+.nav-links a:hover::after, .nav-links a.is-current::after{
+    transform:scaleX(1);
+  }
+.nav-links a.is-current{color:white}
+.nav-search{
+    grid-area:search;
+    justify-self:start;
+    width:46px;
+    height:46px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    direction:ltr;
+    transition:width .42s cubic-bezier(.2,.78,.2,1);
+  }
+.nav-search.is-open{
+    width:min(290px,27vw);
+  }
+.nav-search-field{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:46px;
+    padding:0 50px 0 15px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;
+    outline:0;
+    background:rgba(255,255,255,.08);
+    color:white;
+    font-size:12px;
+    direction:rtl;
+    text-align:right;
+    opacity:0;
+    transform:scaleX(.18);
+    transform-origin:left center;
+    pointer-events:none;
+    caret-color:var(--orange);
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    transition:
+      opacity .24s ease,
+      transform .42s cubic-bezier(.2,.78,.2,1),
+      border-color .25s ease,
+      background-color .25s ease;
+  }
+.nav-search-field::placeholder{
+    color:rgba(255,255,255,.48);
+  }
+.nav-search.is-open .nav-search-field{
+    opacity:1;
+    transform:scaleX(1);
+    pointer-events:auto;
+    background:rgba(255,255,255,.11);
+    border-color:rgba(255,255,255,.24);
+  }
+.nav-search-toggle{
+    position:absolute;
+    left:0;
+    top:0;
+    z-index:2;
+    width:46px;
+    height:46px;
+    padding:0;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    color:white;
+    box-shadow:0 8px 24px rgba(0,0,0,.10);
+    transition:
+      background-color .25s ease,
+      border-color .25s ease,
+      color .25s ease,
+      transform .25s var(--ease);
+  }
+.nav-search-toggle:hover{
+    background:var(--orange);
+    border-color:var(--orange);
+    color:var(--navy-deep);
+    transform:translateY(-1px);
+  }
+.nav-search-toggle svg{
+    width:20px;
+    height:20px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.9;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    transition:transform .36s var(--ease),opacity .24s ease;
+  }
+.nav-search.is-open .nav-search-toggle svg{
+    transform:rotate(-10deg) scale(.90);
+  }
+.search-hit{
+    animation:searchHit 1.15s ease both;
+  }
+.nav-search.search-miss .nav-search-field{
+    border-color:rgba(255,109,62,.80);
+    animation:searchMiss .34s ease;
+  }
+@keyframes searchMiss{
+    0%,100%{transform:translateX(0)}
+    30%{transform:translateX(4px)}
+    65%{transform:translateX(-4px)}
+  }
+@keyframes searchHit{
+    0%,100%{box-shadow:inherit}
+    38%{box-shadow:0 0 0 3px rgba(255,109,62,.48),0 22px 60px rgba(9,26,38,.14)}
+  }
+.mobile-bottom-nav{display:none}
+.footer{
+    min-height:0;
+    height:auto;
+    display:block;
+    padding:54px 0 23px;
+    background:var(--navy-deep);
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+.footer-grid{
+    display:grid;
+    grid-template-columns:minmax(245px,1.75fr) repeat(4,minmax(0,1fr));
+    align-items:start;
+    gap:clamp(18px,2.35vw,34px);
+  }
+.footer h4{
+    margin:8px 0 20px;
+    font-size:13px;
+    font-weight:800;
+    color:var(--paper);
+  }
+.footer h4::after{
+    content:"";
+    display:block;
+    width:23px;
+    height:2px;
+    margin-top:10px;
+    border-radius:2px;
+    background:var(--orange);
+  }
+.footer a{
+    display:block;
+    width:fit-content;
+    max-width:100%;
+    margin:11px 0;
+    color:#AFBBC2;
+    font-size:12px;
+    line-height:1.7;
+    transition:color .22s ease;
+  }
+.footer a:hover{color:var(--orange-soft)}
+.footer .footer-brand-lockup{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:fit-content;
+    margin:0;
+    color:var(--paper);
+  }
+.footer-brand-mark{
+    flex:none;
+    width:56px;
+    height:56px;
+    overflow:hidden;
+    border-radius:15px;
+    border:1px solid rgba(255,255,255,.17);
+    background:var(--paper);
+    box-shadow:0 10px 26px rgba(0,0,0,.18);
+  }
+.footer-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.footer-brand-name{display:flex;flex-direction:column;gap:3px;text-align:start}
+.footer-brand-name strong{
+    font:800 clamp(15px,1.4vw,19px)/1.2 "Manrope",sans-serif;
+    letter-spacing:.055em;
+    direction:ltr;
+  }
+.footer-brand-name small{font-size:12px;color:#A8B7C0}
+.footer-brand-copy{
+    max-width:280px;
+    margin:16px 0 17px;
+    font-size:12px;
+    line-height:1.9;
+    color:#A8B7C0;
+  }
+.footer-socials{display:flex;align-items:center;gap:10px}
+.footer-social-icon{
+    display:grid;
+    place-items:center;
+    width:39px;
+    height:39px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:12px;
+    background:rgba(255,255,255,.045);
+    color:var(--orange);
+    transition:color .25s ease,border-color .25s ease,background-color .25s ease,transform .25s ease;
+  }
+.footer-social-icon:hover{
+    color:var(--white);
+    border-color:var(--orange);
+    background:var(--orange);
+    transform:translateY(-2px);
+  }
+.footer-social-icon svg{
+    width:19px;height:19px;display:block;
+    fill:none;stroke:currentColor;stroke-width:1.65;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+.footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    gap:22px;
+    margin-top:37px;
+    padding-top:17px;
+    border-top:1px solid rgba(255,255,255,.08);
+    color:#899BA5;
+    font-size:10.5px;
+    line-height:1.8;
+  }
+@media (min-width:901px){
+.footer > .shell{
+      width:min(1080px,calc(100% - 76px));
+    }
+}
+@media (max-width:900px){
+.footer{
+      height:auto;
+      min-height:auto;
+    }
+.footer{padding:45px 0 24px}
+.footer-grid{row-gap:25px}
+.footer-bottom{margin-top:30px}
+}
+@media (max-width:900px){
+.site-header{
+      margin-bottom:-66px;
+      background:rgba(9,26,38,.92);
+      border-bottom-color:rgba(255,255,255,.09);
+      box-shadow:0 6px 24px rgba(5,17,25,.14);
+    }
+.site-header .shell{
+      width:calc(100% - 28px);
+    }
+.nav{
+      height:66px;
+      grid-template-columns:1fr 1fr;
+      grid-template-areas:"search logo";
+      gap:16px;
+    }
+.site-header .nav-links{display:none}
+.nav-logo{
+      width:46px;
+      height:46px;
+      border-radius:13px;
+    }
+.nav-search{
+      width:44px;
+      height:44px;
+      z-index:3;
+    }
+.nav-search.is-open{
+      position:absolute;
+      left:0;
+      top:11px;
+      width:calc(100% - 62px);
+      max-width:360px;
+    }
+.nav-search-field, .nav-search-toggle{
+      height:44px;
+    }
+.nav-search-toggle{
+      width:44px;
+    }
+.mobile-bottom-nav{
+      position:fixed;
+      right:12px;
+      left:12px;
+      bottom:max(10px,env(safe-area-inset-bottom));
+      z-index:1200;
+      min-height:72px;
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      align-items:stretch;
+      padding:6px 7px;
+      border:1px solid rgba(16,41,58,.12);
+      border-radius:23px;
+      background:
+        linear-gradient(180deg,rgba(255,252,247,.98),rgba(238,231,221,.97));
+      color:var(--navy);
+      box-shadow:
+        0 18px 48px rgba(5,17,25,.20),
+        inset 0 1px 0 rgba(255,255,255,.94);
+      backdrop-filter:blur(20px) saturate(145%);
+      -webkit-backdrop-filter:blur(20px) saturate(145%);
+      direction:rtl;
+    }
+.mobile-bottom-nav a{
+      position:relative;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      padding:5px 3px 4px;
+      border-radius:16px;
+      color:rgba(16,41,58,.66);
+      text-align:center;
+      transition:
+        color .24s ease,
+        transform .24s var(--ease);
+      -webkit-tap-highlight-color:transparent;
+    }
+.mobile-bottom-nav a::before{
+      content:"";
+      position:absolute;
+      top:0;
+      width:22px;
+      height:3px;
+      border-radius:0 0 999px 999px;
+      background:var(--orange);
+      opacity:0;
+      transform:scaleX(.45);
+      transition:opacity .24s ease,transform .28s var(--ease);
+    }
+.bottom-nav-icon{
+      width:23px;
+      height:23px;
+      display:grid;
+      place-items:center;
+      transition:
+        color .24s ease,
+        transform .28s var(--ease);
+    }
+.bottom-nav-icon svg{
+      width:22px;
+      height:22px;
+      display:block;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+.bottom-nav-label{
+      font-size:9.5px;
+      line-height:1;
+      font-weight:650;
+      white-space:nowrap;
+    }
+.mobile-bottom-nav a:hover, .mobile-bottom-nav a.is-current{
+      color:var(--navy-deep);
+    }
+.mobile-bottom-nav a.is-current::before{
+      opacity:1;
+      transform:scaleX(1);
+    }
+.mobile-bottom-nav a.is-current .bottom-nav-icon{
+      color:var(--orange);
+      transform:translateY(-2px) scale(1.06);
+    }
+.mobile-bottom-nav a.is-current .bottom-nav-label{
+      font-weight:800;
+    }
+}
+@media (max-width:580px){
+.mobile-bottom-nav{
+      right:9px;
+      left:9px;
+      bottom:max(8px,env(safe-area-inset-bottom));
+      min-height:68px;
+      padding:5px;
+      border-radius:21px;
+    }
+.bottom-nav-icon{
+      width:22px;
+      height:22px;
+    }
+.bottom-nav-icon svg{
+      width:21px;
+      height:21px;
+    }
+.bottom-nav-label{
+      font-size:9px;
+    }
+.nav-logo{
+      width:44px;
+      height:44px;
+      border-radius:12px;
+    }
+.nav-search.is-open{
+      width:calc(100% - 58px);
+    }
+}
+@media (max-width:900px){
+.footer-grid{grid-template-columns:1fr 1fr}
+.footer-grid>div:first-child{grid-column:1/-1}
+.footer-bottom{display:block}
+.footer-bottom div+div{margin-top:12px}
+}
+@media (max-width:580px){
+.footer-grid{grid-template-columns:1fr 1fr;gap:18px}
+}
+@media (prefers-reduced-motion:reduce){
+.site-header{transition:none!important}
+}
+.footer .home-footer-contact{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;
+ margin-top:32px;padding:15px 0;border-top:1px solid rgba(255,255,255,.085);
+ color:#A8B7C0;font-size:11px;line-height:2}
+.footer .home-footer-contact span{position:relative;padding-inline-start:14px}
+.footer .home-footer-contact span::before{content:"";width:5px;height:5px;background:var(--orange);
+ position:absolute;inset-inline-start:0;top:calc(50% - 2px);border-radius:50%}
+.footer .home-footer-contact a{color:var(--orange-soft);font:700 13px/1.7 Manrope,sans-serif;unicode-bidi:isolate;
+ transition:color .25s ease}
+.footer .home-footer-contact a:hover{color:#fff}
+@media (max-width:600px){
+.footer .home-footer-contact{gap:4px 18px;margin-top:24px}
+.footer .home-footer-contact span{width:100%}
+}
+.footer h4{ font-size:12.5px; font-weight:610; }
+.footer-brand-name strong{ font-size:clamp(14px,1.3vw,18px); font-weight:650; }
+
+/* Shared header/footer host rules: original Home V20 tokens & typography. */
+.site-header,.mobile-bottom-nav,.footer{font-family:"Estedad","Manrope",ui-sans-serif,system-ui,sans-serif}
+.site-header .shell,.footer .shell{width:min(1080px,calc(100% - 76px));margin-inline:auto}
+@media(max-width:900px){
+  .footer .shell{width:min(100% - 36px,1080px)}
+}
+@media(max-width:580px){
+  .footer .shell{width:calc(100% - 28px)}
+}
+
+.site-header{margin:0}
+.site-header.is-scroll-hidden ~ .reading-progress{top:0}
+</style>
+</head>
+<body>
+<!-- 01. Existing site header. Keep this block aligned with the listing page. -->
+<header class="site-header">
+<div class="shell">
+<nav aria-label="ناوبری اصلی" class="nav">
+<form class="nav-search" id="navSearch" role="search">
+<input aria-label="جستجو در سایت" autocomplete="off" class="nav-search-field" id="navSearchField" placeholder="جستجو در مقالات..." type="search"/>
+<button aria-expanded="false" aria-label="باز کردن جستجو" class="nav-search-toggle" id="navSearchToggle" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="6.5"></circle>
+<path d="M16 16l4.2 4.2"></path>
+</svg>
+</button>
+</form>
+<div class="nav-links">
+<a href="index.html">صفحه اصلی</a>
+<a href="products.html">محصولات</a>
+<a aria-current="page" class="is-current" href="articles.html">مقاله</a>
+<a href="about.html">درباره ما</a>
+</div>
+<a aria-label="صفحه اصلی پلیمرپلاست موسیوند" class="nav-logo" href="index.html">
+<img alt="لوگوی پلیمرپلاست موسیوند" decoding="async" height="160" loading="eager" src="data:image/webp;base64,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" width="160"/>
+</a>
+</nav>
+</div>
+</header>
+<!-- 02. Existing mobile bottom navigation. -->
+<nav aria-label="ناوبری موبایل" class="mobile-bottom-nav">
+<a aria-label="صفحه اصلی" href="index.html">
+<span aria-hidden="true" class="bottom-nav-icon">
+<svg viewbox="0 0 24 24"><path d="M3.5 10.5L12 3.8l8.5 6.7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6H5a1.5 1.5 0 0 1-1.5-1.5z"></path></svg>
+</span>
+<span class="bottom-nav-label">صفحه اصلی</span>
+</a>
+<a aria-label="محصولات" href="products.html">
+<span aria-hidden="true" class="bottom-nav-icon">
+<svg viewbox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3.5" y="3.5"></rect><rect height="7" rx="1.5" width="7" x="13.5" y="3.5"></rect><rect height="7" rx="1.5" width="7" x="3.5" y="13.5"></rect><rect height="7" rx="1.5" width="7" x="13.5" y="13.5"></rect></svg>
+</span>
+<span class="bottom-nav-label">محصولات</span>
+</a>
+<a aria-current="page" aria-label="مقاله" class="is-current" href="articles.html">
+<span aria-hidden="true" class="bottom-nav-icon">
+<svg viewbox="0 0 24 24"><path d="M6 3.5h9l3 3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6.5 3.5z"></path><path d="M14.5 3.5V7H18M8.5 11h7M8.5 14.5h7M8.5 18h4.5"></path></svg>
+</span>
+<span class="bottom-nav-label">مقاله</span>
+</a>
+<a aria-label="درباره ما" href="about.html">
+<span aria-hidden="true" class="bottom-nav-icon">
+<svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 20c.6-4 2.8-6 6.5-6s5.9 2 6.5 6"></path></svg>
+</span>
+<span class="bottom-nav-label">درباره ما</span>
+</a>
+</nav>
+<!-- 03. Orange reading progress bar. Progress is calculated against article body only. -->
+<div aria-label="میزان پیشرفت مطالعه" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="reading-progress" role="progressbar">
+<span class="reading-progress-fill" id="readingProgressFill"></span>
+</div>
+<main class="article-page" id="mainContent">
+<div class="article-shell">
+<!-- 04. Title and reading-time metadata (RTL Persian + isolated Latin). -->
+<header class="article-heading">
+<div class="article-category">شناخت مواد <span class="en" dir="ltr">/ MATERIAL BASICS</span></div>
+<h1 class="article-title"><bdi dir="ltr" lang="en">PP</bdi> چیست و کجا استفاده می‌شود؟</h1>
+<div class="article-meta">
+<span class="article-reading-time"><span aria-hidden="true" class="material-symbols-rounded"></span><span>۶ دقیقه مطالعه</span></span>
+<span aria-hidden="true" class="meta-dot"></span>
+<span>راهنمای آشنایی با پلی‌پروپیلن</span>
+</div>
+</header>
+<!-- 05. Article body starts here. JS progress measures articleContent only.
+       Both photo sources and every paragraph are literal HTML content. -->
+<article class="article-reading-area" data-search-card="" id="articleContent">
+<figure class="article-cover">
+<img alt="تصویر اصلی مقاله درباره پلی‌پروپیلن" data-zoomable="" decoding="async" fetchpriority="high" height="900" id="article-image-01" loading="eager" role="button" src="https://plastoryx.com/home/home2.jpeg" tabindex="0" width="1600"/>
+
+<figcaption>پلی‌پروپیلن؛ یکی از خانواده‌های پرکاربرد مواد اولیه پلیمری</figcaption>
+</figure>
+<!-- Django Rich Text: replace the CHILDREN of .article-body with a sanitized article body HTML fragment. Common tags (p, h2, h3, ul, ol, figure, img, table) are styled without classes. -->
+<div class="article-body" dir="rtl">
+<p>
+          پلی‌پروپیلن یا <bdi dir="ltr" lang="en">PP</bdi> یکی از پلیمرهای پرکاربرد در تولید محصولات روزمره و قطعات صنعتی است. ترکیبی از وزن نسبتاً کم، مقاومت شیمیایی مناسب و قابلیت شکل‌دهی در فرایندهای مختلف باعث شده این ماده در طیف متنوعی از کاربردها مورد توجه قرار بگیرد.
+        </p>
+<p>
+          با این حال، انتخاب پلی‌پروپیلن فقط با شناخت نام ماده انجام نمی‌شود. نوع گرید، شرایط فرایند، خواص مکانیکی موردنیاز و محیطی که قطعه در آن استفاده خواهد شد، همگی در تصمیم نهایی نقش دارند. به همین دلیل بهتر است قبل از انتخاب، نیاز واقعی محصول را مشخص کنیم.
+        </p>
+<h2>پلی‌پروپیلن چه ویژگی‌هایی دارد؟</h2>
+<p>
+          یکی از ویژگی‌های مهم <bdi dir="ltr" lang="en">PP</bdi> چگالی پایین آن در مقایسه با بسیاری از پلیمرهای مهندسی است. این ویژگی می‌تواند در محصولاتی که وزن نهایی اهمیت دارد مزیت ایجاد کند. مقاومت شیمیایی مناسب نیز باعث شده این خانواده در ساخت برخی ظروف، بسته‌بندی‌ها و قطعات در تماس با مواد مختلف بررسی شود.
+        </p>
+<p>
+          قابلیت فرآیندپذیری و امکان تولید با روش‌هایی مانند تزریق و اکستروژن، دامنه استفاده از این ماده را گسترده کرده است. البته مقدار دقیق هر ویژگی به گرید و فرمولاسیون محصول وابسته است؛ بنابراین مشخصات فنی گرید باید پیش از خرید بررسی شود.
+        </p>
+<figure>
+<img alt="نمونه‌ای از تجهیزات شکل‌دهی قطعات پلیمری" data-zoomable="" decoding="async" height="900" id="article-image-02" loading="lazy" role="button" src="https://www.3ds.com/assets/invest/2023-02/injection-molding-machine-1.jpg" tabindex="0" width="1600"/>
+
+<figcaption>فرایند تولید و شکل‌دهی، یکی از معیارهای مهم در انتخاب گرید مناسب است</figcaption>
+</figure>
+<h2>پلی‌پروپیلن در چه محصولاتی استفاده می‌شود؟</h2>
+<p>
+          از بسته‌بندی و لوازم خانگی تا قطعات خودرو و تجهیزات صنعتی، می‌توان نمونه‌هایی از کاربردهای پلی‌پروپیلن را پیدا کرد. انتخاب این ماده در هرکدام از این حوزه‌ها به مجموعه‌ای از عوامل بستگی دارد؛ برای مثال، در یک قطعه تزریقی ممکن است کیفیت سطح و پایداری ابعادی اهمیت بیشتری داشته باشد، در حالی که در یک محصول بسته‌بندی، انعطاف‌پذیری یا مقاومت شیمیایی در اولویت قرار بگیرد.
+        </p>
+<ul>
+<li>قطعات تزریقی و اجزای لوازم خانگی</li>
+<li>ظروف، درپوش‌ها و برخی محصولات بسته‌بندی</li>
+<li>قطعات داخلی خودرو و تجهیزات صنعتی</li>
+<li>الیاف، نوارها و محصولات تولیدشده با اکستروژن</li>
+</ul>
+<h2>برای انتخاب گرید مناسب به چه نکاتی توجه کنیم؟</h2>
+<p>
+          اولین قدم، مشخص کردن کاربرد نهایی و شرایط کاری قطعه است. دمای مصرف، میزان بار مکانیکی، تماس با مواد شیمیایی، روش تولید و کیفیت سطح مورد انتظار، به محدود کردن گزینه‌ها کمک می‌کنند. پس از آن می‌توان مشخصات گریدهای مختلف را با نیاز محصول مقایسه کرد.
+        </p>
+
+<p>
+          در نهایت، بررسی برگه مشخصات فنی و ارزیابی نمونه در شرایط نزدیک به تولید واقعی، تصمیم مطمئن‌تری ایجاد می‌کند. اگر چند گرید از نظر اولیه مناسب به نظر می‌رسند، بهتر است آن‌ها را بر اساس شاخص‌های موردنیاز محصول و محدودیت‌های خط تولید کنار هم قرار دهید.
+        </p>
+</div>
+</article>
+<!-- 06. Article ending: return to article list (outside progress range). -->
+<nav aria-label="پایان مقاله" class="article-end-navigation">
+<span aria-hidden="true" class="article-end-decoration"></span>
+<a href="articles.html">بازگشت به فهرست مقاله‌ها <span aria-hidden="true">↗</span></a>
+</nav>
+</div>
+</main>
+<!-- 06. Existing site footer, unchanged from Polymerplast template. -->
+<footer class="scene footer dark">
+<div class="shell">
+<div class="footer-grid">
+<div class="footer-brand-panel">
+<a aria-label="بازگشت به صفحه اصلی پلیمرپلاست موسیوند" class="footer-brand-lockup" href="index.html">
+<span class="footer-brand-mark"><img alt="لوگوی پلیمرپلاست موسیوند" decoding="async" id="footerBrandLogo" loading="lazy" src="data:image/webp;base64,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"/></span>
+<span class="footer-brand-name"><strong>POLYMERPLAST</strong><small>پلیمرپلاست موسیوند</small></span>
+</a>
+<p class="footer-brand-copy">تأمین مواد اولیه پلیمری نو و بازیافتی؛ همراه با مشاوره انتخاب ماده، نمونه تأییدی و پیگیری تأمین برای تولیدکنندگان.</p>
+<div aria-label="شبکه‌های اجتماعی پلیمرپلاست" class="footer-socials">
+<span aria-label="واتساپ" class="footer-social-icon" role="img" title="واتساپ">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.7 11.5a8.7 8.7 0 0 1-12.9 7.6L3.1 20.9l1.6-4.7a8.7 8.7 0 1 1 16-4.7Z"></path><path d="M8.1 7.8c-.5.3-.9 1-.8 1.7.3 2.5 3.7 5.8 6.3 6.3.8.2 1.6-.1 2.1-.6l.6-.9-2.4-1.2-1.1 1c-1.4-.7-2.4-1.7-3-3l.9-1-1.2-2.5c-.5-.1-.9 0-1.4.2Z"></path></svg>
+</span>
+<span aria-label="اینستاگرام" class="footer-social-icon" role="img" title="اینستاگرام">
+<svg aria-hidden="true" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.7" fill="currentColor" r=".9" stroke="none"></circle></svg>
+</span>
+<span aria-label="تلگرام" class="footer-social-icon" role="img" title="تلگرام">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="m21.3 3.5-3.1 16.2c-.1.7-.8 1-1.4.6L11.4 16l-2.8 2.7.4-4.2 9.1-7.6-11 6.3-4.3-1.4c-1-.3-1-1 .1-1.5l17-7.3c.8-.3 1.6-.1 1.4.5Z"></path></svg>
+</span>
+</div>
+</div>
+<div><h4>محصولات</h4><a href="products.html#material-pp">PP</a><a href="products.html#material-abs">ABS</a><a href="products.html#material-pa">پلی‌آمید</a><a href="products.html#virgin">همه خانواده‌ها</a></div>
+<div><h4>راهنمای انتخاب</h4><a href="products.html#virgin">مواد نو</a><a href="products.html#recycled">مواد بازیافتی</a><a href="index.html#plans">مشاوره انتخاب</a><a href="tel:+989126992492">استعلام و نمونه</a></div>
+<div><h4>دسترسی سریع</h4><a href="index.html">صفحه اصلی</a><a href="index.html#markets">دسته‌بندی</a><a href="about.html">درباره ما</a><a href="articles.html">مقالات</a></div>
+<div><h4>منابع</h4><a href="products.html#virgin">معرفی مواد نو</a><a href="index.html#faq">سوالات متداول</a><a href="tel:+989126992492">ارتباط با فروش</a></div>
+</div>
+<div aria-label="اطلاعات تماس و موقعیت پلیمرپلاست موسیوند" class="home-footer-contact"><span>دفتر: شهرقدس، گلبرگ شمالی، پلاک ۲۱</span><span>کارخانه: شورآباد، مجتمع صنعتی سجاد، پلاک ۳</span><a dir="ltr" href="tel:+989126992492">۰۹۱۲۶۹۹۲۴۹۲</a></div><div class="footer-bottom"><div>© 2026 Polymerplast. تمامی حقوق محفوظ است.</div><div>اطلاعات فنی و موجودی هر محصول بر اساس گرید و شرایط تأمین قابل بررسی است.</div></div>
+</div>
+</footer>
+<!-- 09. Shared full-screen image viewer. New images only need a unique ID + data-zoomable. -->
+<dialog aria-label="نمایش تمام‌صفحه تصویر" class="image-viewer" id="imageViewer">
+<div class="viewer-layout">
+<div aria-label="ابزارهای بزرگ‌نمایی تصویر" class="viewer-toolbar">
+<button aria-label="کوچک‌نمایی" class="viewer-control" data-zoom-out="" type="button">−</button>
+<span class="viewer-zoom-value" id="viewerZoomValue">100%</span>
+<button aria-label="بزرگ‌نمایی" class="viewer-control" data-zoom-in="" type="button">+</button>
+<button class="viewer-control" data-zoom-reset="" type="button">اندازه اصلی</button>
+<button class="viewer-control close" data-viewer-close="" type="button">بستن <span aria-hidden="true">×</span></button>
+</div>
+<div aria-label="تصویر بزرگ‌نمایی‌شده؛ با کشیدن جابه‌جا کنید" class="viewer-stage" id="viewerStage">
+<img alt="" class="viewer-image" draggable="false" id="viewerImage"/>
+</div>
+<p class="viewer-caption" id="viewerCaption">چرخ ماوس یا دکمه‌ها برای بزرگ‌نمایی؛ لمس دو انگشتی برای زوم و کشیدن برای جابه‌جایی</p>
+</div>
+</dialog>
+<script>/* --------------------------------------------------------------------------
+   01. Reading progress — no content or image data in JavaScript.
+   Updates the orange bar from the top of #articleContent to its end.
+   Throttled with requestAnimationFrame to avoid excessive scroll work.
+   -------------------------------------------------------------------------- */
+(() => {
+  const bar = document.querySelector('.reading-progress');
+  const fill = document.getElementById('readingProgressFill');
+  const article = document.getElementById('articleContent');
+  if (!bar || !fill || !article) return;
+  let queued = false;
+  const clamp = value => Math.max(0, Math.min(100, value));
+  const update = () => {
+    queued = false;
+    const articleTop = article.getBoundingClientRect().top + window.scrollY;
+    const articleHeight = article.offsetHeight;
+    const headerOffset = window.matchMedia('(max-width:900px)').matches ? 67 : 77;
+    const travel = Math.max(1, articleHeight - window.innerHeight + headerOffset);
+    const progress = clamp(((window.scrollY + headerOffset - articleTop) / travel) * 100);
+    fill.style.width = progress.toFixed(2) + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(progress)));
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule, {passive:true});
+  window.addEventListener('load', schedule, {once:true});
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(article);
+  update();
+})();
+
+/* --------------------------------------------------------------------------
+   02. Delegated image viewer — all source images are literal <img> tags in HTML.
+   Any <img> placed in #articleContent by Django Rich Text works automatically.
+   Existing image IDs and data-zoomable remain valid but are optional for zoom.
+   Supports Esc, close, wheel zoom, button zoom, pinch zoom and drag to pan.
+   -------------------------------------------------------------------------- */
+(() => {
+  const article = document.getElementById('articleContent');
+  const dialog = document.getElementById('imageViewer');
+  const stage = document.getElementById('viewerStage');
+  const viewerImage = document.getElementById('viewerImage');
+  const zoomValue = document.getElementById('viewerZoomValue');
+  if (!article || !dialog || !stage || !viewerImage || !zoomValue) return;
+
+  const zoomInButton = dialog.querySelector('[data-zoom-in]');
+  const zoomOutButton = dialog.querySelector('[data-zoom-out]');
+  const resetButton = dialog.querySelector('[data-zoom-reset]');
+  const closeButton = dialog.querySelector('[data-viewer-close]');
+  const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
+  let zoom = 1, offsetX = 0, offsetY = 0;
+  let drag = null;
+  const pointers = new Map();
+  let pinchStartDistance = 0, pinchStartZoom = 1, pinchStartCenter = null;
+
+  function clampPan() {
+    const maxX = Math.max(0, (viewerImage.clientWidth * zoom - stage.clientWidth) / 2);
+    const maxY = Math.max(0, (viewerImage.clientHeight * zoom - stage.clientHeight) / 2);
+    offsetX = clamp(offsetX, -maxX, maxX);
+    offsetY = clamp(offsetY, -maxY, maxY);
+  }
+  function render() {
+    clampPan();
+    viewerImage.style.transform = `translate3d(${offsetX}px,${offsetY}px,0) scale(${zoom})`;
+    zoomValue.textContent = `${Math.round(zoom * 100)}%`;
+  }
+  function reset() { zoom = 1; offsetX = 0; offsetY = 0; render(); }
+  function setZoom(next, clientX, clientY) {
+    const previous = zoom;
+    const nextZoom = clamp(next,.75,5);
+    if (clientX != null && clientY != null) {
+      const rect = stage.getBoundingClientRect();
+      const anchorX = clientX - rect.left - rect.width / 2;
+      const anchorY = clientY - rect.top - rect.height / 2;
+      offsetX = anchorX - (anchorX - offsetX) * (nextZoom / previous);
+      offsetY = anchorY - (anchorY - offsetY) * (nextZoom / previous);
+    }
+    zoom = nextZoom;
+    render();
+  }
+  function openImage(image) {
+    viewerImage.src = image.currentSrc || image.src;
+    viewerImage.alt = image.alt || 'تصویر مقاله';
+    reset();
+    if (!dialog.open) dialog.showModal();
+    closeButton?.focus({preventScroll:true});
+  }
+  function closeViewer() { if (dialog.open) dialog.close(); }
+
+  // Plain editor images are usable without custom classes or data attributes.
+  // Assign optional accessible hooks and unique IDs only when omitted by the editor.
+  article.querySelectorAll('img').forEach((image, index) => {
+    if (!image.id) {
+      let suffix = index + 1;
+      while (document.getElementById(`article-image-auto-${suffix}`)) suffix++;
+      image.id = `article-image-auto-${suffix}`;
+    }
+    if (!image.hasAttribute('tabindex')) image.tabIndex = 0;
+    if (!image.hasAttribute('role')) image.setAttribute('role', 'button');
+    if (!image.hasAttribute('aria-label')) image.setAttribute('aria-label', 'نمایش تمام‌صفحه تصویر');
+  });
+  article.addEventListener('click', event => {
+    const image = event.target.closest('img');
+    if (!image || !article.contains(image)) return;
+    event.preventDefault();
+    openImage(image);
+  });
+  article.addEventListener('keydown', event => {
+    const image = event.target.closest('img');
+    if (!image || !article.contains(image)) return;
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openImage(image); }
+  });
+
+  zoomInButton?.addEventListener('click', () => setZoom(zoom + .25));
+  zoomOutButton?.addEventListener('click', () => setZoom(zoom - .25));
+  resetButton?.addEventListener('click', reset);
+  closeButton?.addEventListener('click', closeViewer);
+  dialog.addEventListener('click', event => { if (event.target === dialog) closeViewer(); });
+  dialog.addEventListener('close', () => {
+    viewerImage.removeAttribute('src');viewerImage.alt='';reset();
+    pointers.clear();drag=null;stage.classList.remove('is-dragging');
+  });
+  stage.addEventListener('wheel', event => {
+    event.preventDefault();
+    setZoom(zoom * (event.deltaY < 0 ? 1.14 : .88),event.clientX,event.clientY);
+  }, {passive:false});
+  stage.addEventListener('dblclick', event => {
+    if (zoom > 1.05) reset(); else setZoom(2,event.clientX,event.clientY);
+  });
+
+  // Pointer interaction supports mouse drag and two-finger pinch on touch screens.
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (pointers.size === 1) {
+      drag = {x:event.clientX,y:event.clientY,offsetX,offsetY};
+      if (zoom > 1) stage.classList.add('is-dragging');
+    } else if (pointers.size === 2) {
+      const points = [...pointers.values()];
+      pinchStartDistance = Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      pinchStartZoom = zoom;
+      pinchStartCenter = {x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2};
+      drag = null;
+    }
+  });
+  stage.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (pointers.size >= 2 && pinchStartDistance > 0) {
+      const points = [...pointers.values()].slice(0,2);
+      const distance = Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      const center = {x:(points[0].x+points[1].x)/2,y:(points[0].y+points[1].y)/2};
+      const previousZoom = zoom;
+      setZoom(pinchStartZoom * distance / pinchStartDistance,center.x,center.y);
+      if (previousZoom === zoom && pinchStartCenter) {
+        offsetX += center.x - pinchStartCenter.x;offsetY += center.y - pinchStartCenter.y;render();
+      }
+      pinchStartCenter = center;
+    } else if (pointers.size === 1 && drag && zoom > 1) {
+      offsetX = drag.offsetX + event.clientX - drag.x;
+      offsetY = drag.offsetY + event.clientY - drag.y;
+      render();
+    }
+  });
+  function endPointer(event) {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) { pinchStartDistance = 0;pinchStartCenter = null; }
+    if (pointers.size === 1) {
+      const point = [...pointers.values()][0];drag = {x:point.x,y:point.y,offsetX,offsetY};
+    } else if (!pointers.size) { drag=null;stage.classList.remove('is-dragging'); }
+  }
+  stage.addEventListener('pointerup',endPointer);
+  stage.addEventListener('pointercancel',endPointer);
+})();
+</script>
+<script>
+
+/* Polymerplast Home V20 header behavior — adapted for standalone pages. */
+(() => {
+  const header = document.querySelector('.site-header');
+  const form = document.getElementById('navSearch');
+  const field = document.getElementById('navSearchField');
+  const toggle = document.getElementById('navSearchToggle');
+  const page = document.documentElement.dataset.page;
+
+  function setSearchOpen(open) {
+    if (!form || !field || !toggle) return;
+    form.classList.toggle('is-open', open);
+    if (open) header?.classList.remove('is-scroll-hidden');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'بستن جستجو' : 'باز کردن جستجو');
+    if (open) requestAnimationFrame(() => field.focus({preventScroll:true}));
+    else field.blur();
+  }
+
+  toggle?.addEventListener('click', () => setSearchOpen(!form.classList.contains('is-open')));
+  document.addEventListener('pointerdown', e => {
+    if (form?.classList.contains('is-open') && !form.contains(e.target)) setSearchOpen(false);
+  });
+  document.addEventListener('keydown', e => {if (e.key === 'Escape') setSearchOpen(false)});
+
+  function findAndScroll(query) {
+    const candidates = page === 'journal'
+      ? [...document.querySelectorAll('[data-search-card]')]
+      : [...document.querySelectorAll('main h1, main h2, main h3, main p, main .world-list span')];
+    const match = candidates.find(el => el.textContent.toLocaleLowerCase('fa').includes(query));
+    if (!match) return false;
+    const target = page === 'journal' ? match : match.closest('section') || match;
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    target.classList.remove('search-hit');
+    void target.offsetWidth;
+    target.classList.add('search-hit');
+    setSearchOpen(false);
+    return true;
+  }
+
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    const query=field.value.trim().toLocaleLowerCase('fa');
+    if (!query) return setSearchOpen(true);
+    if (page === 'not-found') {
+      location.href = /بازیافت|recycled/i.test(query) ? 'products.html#recycled' : 'products.html#virgin';
+      return;
+    }
+    if (page === 'journal-detail') {
+      location.href='articles.html?q='+encodeURIComponent(field.value.trim());
+      return;
+    }
+    if (findAndScroll(query)) return;
+    if (page === 'about') {
+      location.href='articles.html?q='+encodeURIComponent(field.value.trim());
+      return;
+    }
+    form.classList.add('search-miss');
+    setTimeout(() => form.classList.remove('search-miss'),420);
+  });
+
+  if (page === 'journal') {
+    const q=new URLSearchParams(location.search).get('q');
+    if (q) {
+      field.value=q;
+      requestAnimationFrame(() => {
+        if (!findAndScroll(q.toLocaleLowerCase('fa'))) setSearchOpen(true);
+      });
+    }
+  }
+
+  if (!header) return;
+  let previousY=Math.max(0,scrollY), direction=0, distance=0, frame=0;
+  const showHeader=()=>header.classList.remove('is-scroll-hidden');
+  const onScroll=()=>{
+    frame=0;
+    const now=Math.max(0,scrollY), delta=now-previousY;
+    previousY=now;
+    const keyboardFocus=header.contains(document.activeElement) && document.activeElement?.matches(':focus-visible');
+    if (now<=90 || form?.classList.contains('is-open') || keyboardFocus) {
+      direction=0;distance=0;showHeader();return;
+    }
+    if (Math.abs(delta)<1.5) return;
+    const dir=delta>0?1:-1;
+    if (dir!==direction) {direction=dir;distance=0;}
+    distance+=Math.abs(delta);
+    if (distance>=(dir>0?20:16)) {
+      header.classList.toggle('is-scroll-hidden',dir>0);
+      distance=0;
+    }
+  };
+  window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(onScroll)},{passive:true});
+  header.addEventListener('focusin',showHeader);
+  window.addEventListener('pageshow',()=>{previousY=Math.max(0,scrollY);if(scrollY<=90)showHeader()});
+})();
+
+</script>
+</body>
+</html>
