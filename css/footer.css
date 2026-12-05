@@ -1,0 +1,339 @@
+/* Polymerplast footer — reusable and fully scoped.
+   Load Estedad + Manrope once in the shared site <head>. The Google Material
+   Symbols font is optional: inline SVG fallbacks remain visible when missing.
+   This CSS does not style html, body, the site's .shell, header or mobile nav. */
+.pp-footer {
+  --ppf-navy-deep: #091A26;
+  --ppf-orange: #FF6D3E;
+  --ppf-orange-soft: #FF8B61;
+  --ppf-paper: #F7F4EE;
+  --ppf-white: #FFFFFF;
+  --ppf-ease: cubic-bezier(.2,.75,.2,1);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 54px 0 23px;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.08);
+  background: var(--ppf-navy-deep);
+  color: #F8F7F3;
+  font-family: "Estedad", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.65;
+  direction: rtl;
+  text-align: right;
+  overflow: clip;
+}
+.pp-footer,
+.pp-footer *,
+.pp-footer *::before,
+.pp-footer *::after { box-sizing: border-box; }
+.pp-footer .pp-footer__inner {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, calc(100% - 76px));
+  margin-inline: auto;
+}
+.pp-footer a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.pp-footer .footer-grid {
+  display: grid;
+  grid-template-columns: minmax(245px,1.75fr) repeat(4,minmax(0,1fr));
+  align-items: start;
+  gap: clamp(18px,2.35vw,34px);
+}
+.pp-footer .footer-grid > * { min-width: 0; }
+.pp-footer h4 {
+  margin: 8px 0 20px;
+  font-size: 12.5px;
+  font-weight: 610;
+  line-height: 1.65;
+  color: var(--ppf-paper);
+}
+.pp-footer h4::after {
+  content: "";
+  display: block;
+  width: 23px;
+  height: 2px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--ppf-orange);
+}
+.pp-footer .footer-grid a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 11px 0;
+  color: #AFBBC2;
+  font-size: 12px;
+  line-height: 1.7;
+  transition: color .22s ease;
+}
+.pp-footer .footer-grid a:hover,
+.pp-footer .footer-grid a:focus-visible { color: var(--ppf-orange-soft); }
+.pp-footer .footer-brand-panel { min-width: 0; }
+.pp-footer .footer-grid .footer-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  color: var(--ppf-paper);
+}
+.pp-footer .footer-brand-mark {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 15px;
+  background: var(--ppf-paper);
+  box-shadow: 0 10px 26px rgba(0,0,0,.18);
+}
+.pp-footer .footer-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pp-footer .footer-brand-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: start;
+}
+.pp-footer .footer-brand-name strong {
+  font: 650 clamp(14px,1.3vw,18px)/1.2 "Manrope", sans-serif;
+  letter-spacing: .055em;
+  direction: ltr;
+}
+.pp-footer .footer-brand-name small {
+  color: #A8B7C0;
+  font-size: 12px;
+}
+.pp-footer .footer-brand-copy {
+  max-width: 280px;
+  margin: 16px 0 17px;
+  color: #A8B7C0;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.pp-footer .footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-footer .footer-social-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+  color: var(--ppf-orange);
+  transition: color .25s ease, border-color .25s ease,
+              background-color .25s ease, transform .25s ease;
+}
+.pp-footer .footer-social-icon:hover {
+  color: var(--ppf-white);
+  border-color: var(--ppf-orange);
+  background: var(--ppf-orange);
+  transform: translateY(-2px);
+}
+.pp-footer .footer-social-icon svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Office, factory and telephone links — no global contact selectors. */
+.pp-footer .home-footer-contact {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.12fr) max-content;
+  align-items: start;
+  gap: 20px clamp(15px,2.4vw,30px);
+  margin-top: 32px;
+  padding: 19px 0 3px;
+  border-top: 1px solid rgba(255,255,255,.085);
+  color: #A8B7C0;
+}
+.pp-footer .footer-contact-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 0;
+  color: #A8B7C0;
+  font-family: "Estedad", ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.9;
+  text-align: right;
+  white-space: normal;
+  text-decoration: none;
+  transition: color .22s ease;
+}
+.pp-footer .footer-contact-link:hover,
+.pp-footer .footer-contact-link:focus-visible { color: #FFFFFF; }
+.pp-footer .footer-contact-link:focus-visible,
+.pp-footer .footer-grid a:focus-visible {
+  outline: 2px solid var(--ppf-orange-soft);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.pp-footer .footer-contact-text {
+  display: block;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.pp-footer .footer-contact-text strong {
+  color: #E6ECEE;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.pp-footer .footer-contact-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 23px;
+  width: 23px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--ppf-orange-soft);
+  transition: color .22s ease, transform .24s var(--ppf-ease);
+}
+.pp-footer .footer-contact-symbol {
+  display: none;
+  font-family: "Material Symbols Rounded";
+  font-style: normal;
+  font-weight: normal;
+  font-size: 22px;
+  line-height: 24px;
+  letter-spacing: normal;
+  white-space: nowrap;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0,"wght" 500,"GRAD" 0,"opsz" 24;
+}
+.pp-footer .footer-contact-fallback {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+.pp-footer.ppf-icon-font-ready .footer-contact-symbol { display: block; }
+.pp-footer.ppf-icon-font-ready .footer-contact-fallback { display: none; }
+.pp-footer .footer-contact-link:hover .footer-contact-icon {
+  color: var(--ppf-orange);
+  transform: translateY(-2px);
+}
+.pp-footer .footer-contact-phone {
+  align-items: flex-start;
+  gap: 8px;
+  direction: rtl;
+}
+.pp-footer .footer-contact-phone b {
+  display: inline-block;
+  color: var(--ppf-orange-soft);
+  font: 700 12px/24px "Manrope", sans-serif;
+  letter-spacing: .01em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  transition: color .22s ease;
+}
+.pp-footer .footer-contact-phone:hover b { color: #FFFFFF; }
+
+.pp-footer .footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 37px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #899BA5;
+  font-size: 10.5px;
+  line-height: 1.8;
+}
+
+/* Footer-only scroll reveal: does not alter html/body or other scroll effects. */
+.pp-footer.ppf-reveal-ready .ppf-reveal-item {
+  opacity: 0;
+  transform: translate3d(0,30px,0) scale(1);
+  transition: opacity .78s ease var(--ppf-reveal-delay,0ms),
+              transform 1.02s cubic-bezier(.16,.84,.3,1) var(--ppf-reveal-delay,0ms);
+}
+.pp-footer.ppf-reveal-ready .ppf-reveal-item.ppf-is-revealed {
+  opacity: 1;
+  transform: translate3d(0,0,0) scale(1);
+}
+
+@media (max-width:950px) {
+  .pp-footer .home-footer-contact {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 13px 21px;
+  }
+  .pp-footer .footer-contact-phone { grid-column: 1 / -1; }
+}
+@media (max-width:900px) {
+  .pp-footer { padding: 45px 0 24px; }
+  /* Mobile nav clearance */
+  body:has(.pp-mobile-nav) .pp-footer {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .pp-footer .pp-footer__inner { width: min(1080px,calc(100% - 36px)); }
+  .pp-footer .footer-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    row-gap: 25px;
+  }
+  .pp-footer .footer-grid > div:first-child { grid-column: 1 / -1; }
+  .pp-footer .footer-bottom { display: block; margin-top: 30px; }
+  .pp-footer .footer-bottom div + div { margin-top: 12px; }
+  .pp-footer.ppf-reveal-ready .ppf-reveal-item {
+    transform: translate3d(0,22px,0) scale(1);
+    transition-duration: .66s,.82s;
+  }
+}
+@media (max-width:600px) {
+  .pp-footer .home-footer-contact {
+    grid-template-columns: minmax(0,1fr);
+    gap: 9px;
+    margin-top: 24px;
+    padding-top: 16px;
+  }
+  .pp-footer .footer-contact-link { gap: 10px; padding: 4px 0; font-size: 11px; }
+  .pp-footer .footer-contact-phone { grid-column: auto; }
+  .pp-footer .footer-contact-icon { flex-basis: 22px; width: 22px; }
+}
+@media (max-width:580px) {
+  .pp-footer .pp-footer__inner { width: calc(100% - 28px); }
+  .pp-footer .footer-grid { gap: 18px; }
+  .pp-footer.ppf-reveal-ready .ppf-reveal-item {
+    transform: translate3d(0,18px,0) scale(1);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pp-footer *,
+  .pp-footer *::before,
+  .pp-footer *::after { animation: none !important; transition: none !important; }
+  .pp-footer.ppf-reveal-ready .ppf-reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
