@@ -1,0 +1,18 @@
+/* Offline icon fallback */
+html:not(.pp-symbols-ready) .material-symbols-rounded[data-pp-icon]{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:1em;height:1em;min-width:1em;flex-shrink:0;
+  overflow:hidden;white-space:nowrap;vertical-align:middle;visibility:hidden;
+}
+html:not(.pp-symbols-ready) .material-symbols-rounded[data-pp-icon]::after{
+  content:attr(data-pp-icon);visibility:visible;
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:700 .88em/1 Arial,sans-serif;color:inherit;
+  white-space:nowrap;pointer-events:none;
+}
+/* Accessible page title */
+.pp-visually-hidden{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
